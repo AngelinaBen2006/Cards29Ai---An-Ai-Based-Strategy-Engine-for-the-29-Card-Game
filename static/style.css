@@ -1,0 +1,163 @@
+/* Custom CSS for Card Design and DeckAi Casino Vibe */
+
+body {
+    /* Using Outfit font from Google Fonts */
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Card Geometry */
+.playing-card {
+    width: 100px;
+    height: 140px;
+    background: linear-gradient(135deg, white 0%, #f8fafc 100%);
+    border-radius: 12px;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.4), inset 0 0 0 4px #fff, inset 0 0 0 5px rgba(0,0,0,0.05); /* Soft edges */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px;
+    position: relative;
+    user-select: none;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transform-origin: bottom center;
+    cursor: grab;
+    will-change: transform;
+}
+
+.playing-card:active {
+    cursor: grabbing;
+}
+
+/* Card Red/Black Theming */
+.playing-card.red {
+    color: #e11d48; /* tailwind rose-600 */
+}
+
+.playing-card.black {
+    color: #1e293b; /* tailwind slate-800 */
+}
+
+/* Card Layout Elements */
+.card-top-left, .card-bottom-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-weight: 800;
+    font-size: 1.25rem;
+}
+
+.card-bottom-right {
+    transform: rotate(180deg);
+}
+
+.card-center-suit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3.5rem;
+    opacity: 0.15;
+}
+
+/* Card Back Design */
+.card-back {
+    width: 100px;
+    height: 140px;
+    background: repeating-linear-gradient(
+      45deg,
+      #0f172a,      /* dark slate */
+      #0f172a 10px,
+      #1e293b 10px, /* lighter slate */
+      #1e293b 20px
+    );
+    border: 6px solid #f8fafc;
+    border-radius: 12px;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.5);
+    background-size: 28px 28px;
+    position: relative;
+}
+.card-back::after {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+}
+
+/* Fan interaction for human player */
+#human-hand .playing-card {
+    cursor: pointer;
+}
+
+#human-hand .playing-card:hover {
+    transform: translateY(-30px) scale(1.15) !important; /* Rotation gets overridden to 0 by JS logic, or we leave it */
+    z-index: 50 !important;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.6), inset 0 0 0 4px #fff;
+}
+
+.disabled-card {
+    pointer-events: none;
+    filter: brightness(0.6) grayscale(20%);
+}
+
+/* Trick Animation Classes */
+.trick-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    animation: dropIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Positions for cards in the trick (South, West, North, East) */
+.pos-south { 
+    transform: translate(-50%, 20px) scale(0.9); 
+}
+.pos-west { 
+    transform: translate(-120px, -50%) rotate(90deg) scale(0.9); 
+}
+.pos-north { 
+    transform: translate(-50%, -120px) scale(0.9); 
+}
+.pos-east { 
+    transform: translate(20px, -50%) rotate(-90deg) scale(0.9); 
+}
+
+@keyframes dropIn {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+    100% { opacity: 1; }
+}
+
+@keyframes floatOutSouth {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, 150%) scale(0.5); visibility: hidden; }
+}
+@keyframes floatOutNorth {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -250%) scale(0.5); visibility: hidden; }
+}
+@keyframes floatOutWest {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-250%, -50%) scale(0.5); visibility: hidden; }
+}
+@keyframes floatOutEast {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translate(150%, -50%) scale(0.5); visibility: hidden; }
+}
+
+.trick-clearing-south { animation: floatOutSouth 0.6s ease-in forwards !important; }
+.trick-clearing-north { animation: floatOutNorth 0.6s ease-in forwards !important; }
+.trick-clearing-west { animation: floatOutWest 0.6s ease-in forwards !important; }
+.trick-clearing-east { animation: floatOutEast 0.6s ease-in forwards !important; }
+
+/* Hidden Scrollbar */
+.hidden-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.hidden-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+.hidden-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}

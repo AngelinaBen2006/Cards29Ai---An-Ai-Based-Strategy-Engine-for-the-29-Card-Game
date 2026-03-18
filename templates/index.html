@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cards29Ai - Casino Web Experience</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-gray-900 text-white font-[Outfit] overflow-hidden select-none">
+    
+    <!-- Table Container -->
+    <div id="game-table" class="w-screen h-screen relative flex items-center justify-center bg-[radial-gradient(circle_at_center,_#135733_0%,_#092616_100%)] shadow-inner p-8">
+        
+        <!-- Scoreboard Sidebar -->
+        <div class="absolute top-4 left-4 bg-black/40 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-xl z-20 min-w-[200px]">
+            <h2 class="text-xl font-bold mb-4 text-emerald-400">Scoreboard</h2>
+            <div id="game-info" class="mb-4 text-sm text-yellow-300 font-semibold border-b border-white/20 pb-2">
+                <!-- Info injected -->
+            </div>
+            <div id="scores-container" class="space-y-2 text-sm font-semibold text-gray-200">
+                <!-- Injected via JS -->
+            </div>
+            <div id="status-feed" class="mt-6 text-xs text-emerald-200/80 font-medium h-24 overflow-y-auto hidden-scrollbar flex flex-col justify-end space-y-1">
+                <!-- Status logs -->
+            </div>
+            <button id="restart-btn" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-xl transition-all shadow-lg hidden">
+                Play New Round
+            </button>
+        </div>
+
+        <!-- Top Opponent (Bot 2) -->
+        <div class="absolute top-6 left-1/2 -translate-x-1/2 flex flex-col items-center z-10 w-[24rem]">
+            <div class="text-xs font-semibold bg-black/50 px-3 py-1 rounded-full mb-2">Bot 2 <span id="bot2-cards" class="text-emerald-400 ml-1">8 🂠</span></div>
+            <div id="bot2-hand" class="flex justify-center -space-x-8 scale-[0.6] opacity-90 transition-all duration-300">
+                <!-- Card Backs -->
+            </div>
+        </div>
+        
+        <!-- Left Opponent (Bot 1) -->
+        <div class="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center -rotate-90 origin-center z-10 w-[24rem]">
+            <div class="text-xs font-semibold bg-black/50 px-3 py-1 rounded-full mb-2">Bot 1 <span id="bot1-cards" class="text-emerald-400 ml-1">8 🂠</span></div>
+            <div id="bot1-hand" class="flex justify-center -space-x-8 scale-[0.6] opacity-90 transition-all duration-300">
+                <!-- Card Backs -->
+            </div>
+        </div>
+        
+        <!-- Right Opponent (Bot 3) -->
+        <div class="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col items-center rotate-90 origin-center z-10 w-[24rem]">
+            <div class="text-xs font-semibold bg-black/50 px-3 py-1 rounded-full mb-2">Bot 3 <span id="bot3-cards" class="text-emerald-400 ml-1">8 🂠</span></div>
+            <div id="bot3-hand" class="flex justify-center -space-x-8 scale-[0.6] opacity-90 transition-all duration-300">
+                <!-- Card Backs -->
+            </div>
+        </div>
+
+        <!-- Center Trick Area -->
+        <div class="relative w-[350px] h-[350px] rounded-full border border-white/5 bg-black/20 flex flex-col items-center justify-center shadow-2xl backdrop-blur-[4px]">
+            <div id="trick-container" class="relative w-full h-full z-10">
+                <!-- Playing cards will be absolutely positioned inside here -->
+            </div>
+            
+            <div id="trick-winner-banner" class="absolute top-1/2 left-1/2 text-center bg-green-500 px-10 py-5 rounded-3xl text-3xl font-black text-white shadow-[0_0_80px_rgba(34,197,94,1)] border-4 border-green-300 z-[9999] transition-all duration-300 pointer-events-none whitespace-nowrap opacity-0" style="transform: translate(-50%, -50%) scale(0.5);">Winner</div>
+        </div>
+
+        <!-- South Human Player -->
+        <div class="absolute bottom-6 w-full flex flex-col items-center z-20">
+            <div class="mb-4 text-lg font-bold tracking-wider relative">
+                <span class="bg-black/40 px-6 py-2 rounded-full shadow-lg border border-white/10" id="turn-indicator">Your Turn</span>
+            </div>
+            
+            <div class="relative px-12 group w-full max-w-4xl flex justify-center perspective-1000">
+                <!-- Fan out the cards -->
+                <div id="human-hand" class="flex justify-center -space-x-[3.5rem] group-hover:-space-x-[2rem] transition-all duration-500">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Start Game Overlay -->
+        <div id="start-overlay" class="absolute inset-0 bg-gray-900/90 backdrop-blur-md flex flex-col items-center justify-center z-50 transition-opacity duration-500">
+            <h1 class="text-7xl font-black mb-4 bg-gradient-to-br from-emerald-400 to-green-300 text-transparent bg-clip-text drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]">Cards29Ai</h1>
+            <p class="text-xl text-emerald-100/70 mb-12 font-semibold">Premium Web Casino Experience</p>
+            <button id="start-init-btn" class="bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 shadow-[0_0_30px_rgba(16,185,129,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] transform hover:-translate-y-1 transition-all text-white font-bold py-4 px-12 rounded-2xl text-2xl tracking-wide">
+                Join Table
+            </button>
+        </div>
+
+        <!-- Bidding Overlay -->
+        <div id="bidding-overlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center z-40 hidden">
+            <div class="bg-gray-800 border border-white/10 p-6 rounded-2xl shadow-2xl text-center w-96 transform scale-110 transition-transform">
+                <h2 class="text-2xl font-bold text-white mb-2">Place Your Bid</h2>
+                <p id="bidding-info" class="text-sm text-gray-400 mb-6">Current Bid: 14</p>
+                
+                <div class="flex items-center justify-center space-x-6 mb-8">
+                    <button class="px-5 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-black text-xl shadow-lg" onclick="changeBid(-1)">-</button>
+                    <span id="bid-amount-disp" class="text-4xl font-black text-emerald-400 w-16 drop-shadow-lg">15</span>
+                    <button class="px-5 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-black text-xl shadow-lg" onclick="changeBid(1)">+</button>
+                </div>
+                
+                <div class="flex flex-col space-y-3">
+                    <button onclick="submitBid()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all shadow-[0_0_15px_#059669]">Bid</button>
+                    <button onclick="passBid()" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-all shadow-[0_0_15px_#e11d48]">Pass</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trump Overlay -->
+        <div id="trump-overlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center z-40 hidden">
+            <div class="bg-gray-800 border border-white/10 p-6 rounded-2xl shadow-2xl text-center w-96 transform scale-110 transition-transform">
+                <h2 class="text-2xl font-bold text-white mb-2">Select Trump Suit</h2>
+                <p class="text-sm text-gray-400 mb-6">You won the bid! Choose the trump suit to begin.</p>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="submitTrump('Hearts')" class="py-6 bg-gray-100 hover:bg-white rounded-xl text-5xl text-rose-600 transition-all shadow-lg hover:shadow-[0_0_20px_#e11d48]">♥</button>
+                    <button onclick="submitTrump('Diamonds')" class="py-6 bg-gray-100 hover:bg-white rounded-xl text-5xl text-rose-600 transition-all shadow-lg hover:shadow-[0_0_20px_#e11d48]">♦</button>
+                    <button onclick="submitTrump('Clubs')" class="py-6 bg-gray-900 hover:bg-black border border-gray-700 rounded-xl text-5xl text-white transition-all shadow-lg hover:shadow-[0_0_20px_#111827]">♣</button>
+                    <button onclick="submitTrump('Spades')" class="py-6 bg-gray-900 hover:bg-black border border-gray-700 rounded-xl text-5xl text-white transition-all shadow-lg hover:shadow-[0_0_20px_#111827]">♠</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- UI Overlay Utilities (Like suit symbols mapping) -->
+    <script>
+        const THEME = {
+            suitSymbols: {
+                'Spades': '♠',
+                'Hearts': '♥',
+                'Diamonds': '♦',
+                'Clubs': '♣'
+            }
+        };
+    </script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
